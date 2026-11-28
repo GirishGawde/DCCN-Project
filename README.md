@@ -205,5 +205,4 @@ Results are saved to `report/results.csv` and `report/results.md`.
 
 ## 👥 Authors & Academic Context
 - **Course:** CMP-303 Data Communication and Computer Networks (DCCN)
-- **Institution:** Department of Computer Science & Engineering
 - **Date:** November 2026
