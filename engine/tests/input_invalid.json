@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "ticks": -10,
+  "tickSeconds": 5,
+  "routeKm": 6.0,
+  "seed": 42,
+  "buses": [{ "id": 1, "startTick": 0 }]
+}

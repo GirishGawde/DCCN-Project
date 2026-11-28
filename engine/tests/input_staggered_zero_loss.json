@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "ticks": 60,
+  "tickSeconds": 5,
+  "routeKm": 6.0,
+  "seed": 1,
+  "maxAge": 5,
+  "buses": [
+    {"id": 1, "startTick": 0},
+    {"id": 2, "startTick": 4}
+  ],
+  "link": {
+    "loss": 0.0,
+    "delayTicks": 2,
+    "jitterTicks": 1,
+    "corrupt": 0.0,
+    "duplicate": 0.0,
+    "outage": {"enabled": false, "startTick": 0, "endTick": 0}
+  },
+  "strategies": ["none", "inorder", "selective"]
+}

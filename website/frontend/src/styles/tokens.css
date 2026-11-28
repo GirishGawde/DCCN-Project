@@ -1,0 +1,88 @@
+/* tokens.css - Design tokens per ui-design.md with transit aesthetic */
+:root {
+  /* Calm neutral backgrounds */
+  --bg: #f3f5f7;
+  --bg-subtle: #eaedf1;
+  --card: #ffffff;
+  --card-hover: #fafbfc;
+  
+  /* Ink & Typography */
+  --ink: #16202a;
+  --ink-secondary: #3b4653;
+  --muted: #5b6773;
+  --muted-light: #7b8794;
+  --line: #d9dee3;
+  --line-light: #e6eaee;
+
+  /* Accent & Action */
+  --accent: #0f62fe;
+  --accent-hover: #0043ce;
+  --accent-light: #edf5ff;
+  --focus-ring: rgba(15, 98, 254, 0.4);
+
+  /* Consistent strategy colors */
+  --none: #c2570c;         /* Orange / UDP */
+  --none-bg: #fff4ec;
+  --inorder: #2459c9;      /* Blue / TCP */
+  --inorder-bg: #edf2fe;
+  --selective: #167a3c;    /* Green / Proposed */
+  --selective-bg: #edf7f0;
+
+  /* Status alerts */
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --warning: #b54708;
+  --warning-bg: #fffaeb;
+  --success: #027a48;
+  --success-bg: #ecfdf3;
+
+  /* Typography & Spacing scale 4/8/12/16/24/32 */
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --max-width: 1100px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10161c;
+    --bg-subtle: #141c24;
+    --card: #18212a;
+    --card-hover: #1f2b36;
+
+    --ink: #e8edf1;
+    --ink-secondary: #c2cbd4;
+    --muted: #94a1ad;
+    --muted-light: #7b8895;
+    --line: #2a3541;
+    --line-light: #222c36;
+
+    --accent: #4589ff;
+    --accent-hover: #6ea6ff;
+    --accent-light: #15273e;
+    --focus-ring: rgba(69, 137, 255, 0.45);
+
+    --none: #f08a3c;
+    --none-bg: #2d1806;
+    --inorder: #6b97f2;
+    --inorder-bg: #102144;
+    --selective: #4cc27a;
+    --selective-bg: #092715;
+
+    --danger: #f97066;
+    --danger-bg: #32100d;
+    --warning: #fdb022;
+    --warning-bg: #331f04;
+    --success: #32d583;
+    --success-bg: #052a16;
+  }
+}

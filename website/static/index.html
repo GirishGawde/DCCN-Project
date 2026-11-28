@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bus Tracker: Reliable Delivery Lab</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#16202a;--mute:#5b6773;--line:#d9dee3;--none:#c2570c;--ord:#2459c9;--sel:#167a3c}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#18212a;--ink:#e8edf1;--mute:#94a1ad;--line:#2a3541;--none:#f08a3c;--ord:#6b97f2;--sel:#4cc27a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}
+p.sub{margin:0 0 20px;color:var(--mute);max-width:70ch}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:block;font-size:13px;color:var(--mute)}label b{color:var(--ink);float:right}
+input[type=range]{width:100%}
+button{background:var(--sel);color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;cursor:pointer;margin-top:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ord);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.wrap{overflow-x:auto}canvas{width:100%;height:240px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Bus Tracker: Reliable Delivery Lab</h1>
+<p class="sub">A simulated bus sends one position packet every 5 seconds over a weak mobile link. Change the link, run the trip, and see how three delivery strategies keep the map fresh. GPS and loss are simulated.</p>
+
+<section>
+<h2>Link conditions</h2>
+<div class="controls">
+<label>Packet loss <b id="vloss">10%</b><input id="loss" type="range" min="0" max="50" value="10"></label>
+<label>Delay (ticks) <b id="vdelay">2</b><input id="delay" type="range" min="0" max="8" value="2"></label>
+<label>Jitter (ticks) <b id="vjitter">3</b><input id="jitter" type="range" min="0" max="8" value="3"></label>
+<label>Corruption <b id="vcorrupt">2%</b><input id="corrupt" type="range" min="0" max="20" value="2"></label>
+<label><input id="outage" type="checkbox" checked> Tunnel outage (ticks 40 to 60)</label>
+</div>
+<button id="run">Run trip</button>
+</section>
+
+<section>
+<h2>Strategy comparison</h2>
+<div class="wrap"><table id="cmp"><thead><tr><th>Strategy</th><th>Avg data age (s)</th><th>Worst age (s)</th><th>Avg map error (m)</th><th>Positions delivered</th><th>Packets sent per update</th></tr></thead><tbody><tr><td colspan="6">Run a trip to see results.</td></tr></tbody></table></div>
+<p class="note" id="status"></p>
+</section>
+
+<section>
+<h2>How old is the position on the map? (seconds, lower is better)</h2>
+<canvas id="chart" aria-label="Data age over the trip for each strategy"></canvas>
+</section>
+
+<div class="two">
+<section>
+<h2>Stop board (at 5 minutes into the trip)</h2>
+<div class="wrap"><table id="board"><thead><tr><th>Stop</th><th>Actual (s)</th><th>None</th><th>In order</th><th>Selective</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Predicted arrival in seconds, from the last position each strategy shows.</p>
+</section>
+<section>
+<h2>Saved runs</h2>
+<div class="wrap"><table id="hist"><thead><tr><th>Run</th><th>Loss</th><th>Selective age (s)</th><th>Delivered</th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+</main>
+<script>
+const NAMES={none:"No recovery (UDP-like)",inorder:"Strict in order (TCP-like)",selective:"Selective recovery"};
+const COLORS={none:"--none",inorder:"--ord",selective:"--sel"};
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt={loss:v=>v+"%",corrupt:v=>v+"%",delay:v=>v,jitter:v=>v};
+["loss","delay","jitter","corrupt"].forEach(k=>$(k).oninput=()=>$("v"+k).textContent=fmt[k]($(k).value));
+
+async function run(){
+  const body={loss:+$("loss").value,delay:+$("delay").value,jitter:+$("jitter").value,corrupt:+$("corrupt").value,outage:$("outage").checked};
+  const r=await fetch("/api/simulate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json();draw(d);loadRuns();
+}
+function draw(d){
+  const res=d.results;
+  $("cmp").tBodies[0].innerHTML=Object.keys(NAMES).map(k=>`<tr><td><span class="dot" style="background:var(${COLORS[k]})"></span>${NAMES[k]}</td><td>${res[k].avg_age_s}</td><td>${res[k].max_age_s}</td><td>${res[k].error_m}</td><td>${res[k].delivery_pct}%</td><td>${res[k].overhead}</td></tr>`).join("");
+  const c=d.packet_status;
+  $("status").textContent=`Run ${d.run_id} saved. Selective packets: ${["accepted","recovered","lost","corrupted","skipped"].map(s=>`${c[s]||0} ${s}`).join(", ")}.`;
+  $("board").tBodies[0].innerHTML=res.none.board.map((row,i)=>`<tr><td>${row.stop}</td><td>${row.true_s}</td><td>${row.predicted_s}</td><td>${res.inorder.board[i].predicted_s}</td><td>${res.selective.board[i].predicted_s}</td></tr>`).join("");
+  chart(res);
+}
+function chart(res){
+  const cv=$("chart"),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const all=Object.values(res).flatMap(r=>r.timeline),max=Math.max(...all,10),L=40,B=20,T=8;
+  g.strokeStyle=css("--line");g.fillStyle=css("--mute");g.font="12px sans-serif";
+  for(let i=0;i<=4;i++){const y=T+(h-T-B)*(1-i/4);g.beginPath();g.moveTo(L,y);g.lineTo(w,y);g.stroke();g.fillText(Math.round(max*i/4),4,y+4)}
+  g.fillText("outage",L+(w-L)*40/120,h-4);g.fillStyle=css("--line");
+  g.globalAlpha=.35;g.fillRect(L+(w-L)*40/120,T,(w-L)*20/120,h-T-B);g.globalAlpha=1;
+  Object.keys(NAMES).forEach(k=>{g.strokeStyle=css(COLORS[k]);g.lineWidth=2;g.beginPath();
+    res[k].timeline.forEach((v,i)=>{const x=L+(w-L)*i/119,y=T+(h-T-B)*(1-v/max);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+}
+async function loadRuns(){
+  const rows=await (await fetch("/api/runs")).json();
+  $("hist").tBodies[0].innerHTML=rows.map(r=>`<tr><td>#${r.id}</td><td>${Math.round(r.params.loss*100)}%</td><td>${r.results.selective.avg_age_s}</td><td>${r.results.selective.delivery_pct}%</td></tr>`).join("")||'<tr><td colspan="4">No runs yet.</td></tr>';
+}
+$("run").onclick=run;loadRuns();
+</script>
+</body>
+</html>
